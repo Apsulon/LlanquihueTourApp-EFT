@@ -13,31 +13,34 @@
 
 ## 📘 Descripción general del sistema
 
-Este proyecto corresponde a la Evaluación Final Transversal (EFT) de la asignatura Desarrollo Orientado a Objetos I. Es un prototipo en Java para **Llanquihue Tour**, una agencia de turismo de la comuna de Llanquihue, en la Región de Los Lagos, que organiza excursiones personalizadas, tours gastronómicos, paseos lacustres y rutas culturales.
+Este proyecto corresponde a la Evaluación Final Transversal (EFT) de la asignatura Desarrollo Orientado a Objetos I. Es un prototipo en Java para **Llanquihue Tour**, una agencia de turismo de la comuna de Llanquihue, en la Región de Los Lagos.
 
-La agencia hoy trabaja con procesos manuales: los datos de clientes, proveedores y guías están en archivos separados, las reservas llegan por correo o WhatsApp, y no se distingue formalmente entre los distintos tipos de personas ni existe trazabilidad de los itinerarios y paquetes turísticos. El prototipo no es un sistema comercial final, sino una **base técnica modular y reutilizable** que ordena esa información y se puede ampliar en futuras versiones.
+La agencia tenía los datos de clientes, guías y proveedores en archivos separados y gestionaba las reservas por correo o WhatsApp, lo que producía errores y sobreventas. Este prototipo ordena esa información en una estructura modular: clasifica a las personas por tipo, valida sus datos, carga la información desde archivos de texto y controla los cupos de cada tour al hacer reservas.
 
 El sistema permite:
 
-- Modelar las entidades clave del negocio (personas, servicios turísticos, tours, transportes y reservas) con clases bien encapsuladas.
-- Cargar los datos de prueba desde archivos `.txt` y convertirlos en objetos.
-- Gestionar los objetos con colecciones (`ArrayList`, `HashMap`, `Stack`): agregar, recorrer, mostrar, buscar y filtrar.
-- Diferenciar tipos de personas y servicios mediante herencia, interfaces y polimorfismo.
-- Validar datos sensibles, como el RUT, usando excepciones personalizadas.
+- Cargar personas, tours y reservas desde archivos `.txt` ubicados en `src/main/resources`.
+- Diferenciar cuatro tipos de personas: clientes, guías, operadores de transporte y proveedores de alojamiento.
+- Validar el RUT con una excepción personalizada (`RutInvalidoException`) y omitir las líneas con datos inválidos al cargar.
+- Consultar personas, tours y reservas desde una ventana gráfica (Swing).
+- Buscar una persona por RUT y filtrar tours por precio máximo o por nombre.
+- Crear reservas nuevas verificando que el cliente y el tour existan y que queden cupos disponibles.
+- Recorrer una lista polimórfica de `Registrable` y reconocer el tipo de cada objeto con `instanceof`.
 
 ---
 
 ## 🧩 Principios de POO aplicados
 
-| Principio | Cómo se aplica en el proyecto |
+| Principio | Dónde se aplica |
 |---|---|
-| **Encapsulamiento** | Atributos `private`, métodos `public`, constructores, getters y setters. |
-| **Composición** | Una clase contiene objetos de otra (por ejemplo, una persona que tiene un `Rut` y una `Direccion`). |
-| **Colecciones** | `ArrayList`, `HashMap` y `Stack` para guardar y consultar las entidades. |
-| **Herencia** | Jerarquía a partir de `Persona` (cliente, guía, colaborador, etc.) y de `ServicioTuristico`. |
-| **Polimorfismo** | Listas polimórficas `List<Registrable>`, sobreescritura con `@Override` y uso de `instanceof`. |
-| **Interfaces** | `Registrable`, que define el contrato común de las entidades registrables. |
-| **Excepciones personalizadas** | Validación de atributos como el RUT. |
+| **Encapsulamiento** | Atributos `private` con getters y setters en todas las clases del modelo. Los setters validan los datos (por ejemplo, que no estén vacíos o que la capacidad esté entre 1 y 30). |
+| **Composición** | `Persona` contiene un `Rut` y una `Direccion`. `Tour` contiene un `Guia`. `Reserva` contiene un `Cliente` y un `Tour`. |
+| **Colecciones** | `HashMap` para personas (clave: RUT) y tours (clave: código). `ArrayList` para reservas y para la lista polimórfica de registros. |
+| **Herencia** | `Persona` es una clase abstracta de la que heredan `Cliente`, `Guia`, `OperadorTransporte` y `ProveedorAlojamiento`. |
+| **Interfaces** | `Registrable` declara `registrar()` y `mostrarDatos()`. La implementan `Persona` (y con ella todas sus subclases), `Tour` y `Reserva`. |
+| **Polimorfismo** | `ArrayList<Registrable>` guarda personas, tours y reservas juntos. Cada objeto responde con su propia versión de `registrar()` y `mostrarDatos()`. |
+| **Sobreescritura y sobrecarga** | `@Override` de `toString()`, `registrar()` y `mostrarDatos()`. El método `filtrarTours` está sobrecargado: recibe un `int` (precio máximo) o un `String` (nombre). |
+| **Excepciones personalizadas** | `RutInvalidoException`, lanzada por la clase `Rut` cuando el formato no es válido. |
 
 ---
 
@@ -45,17 +48,20 @@ El sistema permite:
 
 | Clase / interfaz | Paquete | Para qué sirve |
 |---|---|---|
-| `Registrable` (interfaz) | `model` | Contrato común de las entidades registrables (`registrar()`, `mostrarDatos()`) |
-| `Persona` | `model` | Superclase con los datos comunes de las personas (nombre, RUT, teléfono) |
-| `Cliente`, `Guia`, `ColaboradorExterno` | `model` | Subclases de `Persona` que implementan `Registrable` |
-| `Rut`, `Direccion` | `model` | Clases usadas por composición, con validación de sus datos |
-| `ServicioTuristico` y sus subclases (`RutaGastronomica`, `PaseoLacustre`, `ExcursionCultural`) | `model` | Jerarquía de servicios que ofrece la agencia |
-| `Transporte` | `model` | Representa los transportes asociados a los tours |
-| `Tour` | `model` | Paquete turístico que agrupa servicios, horarios, responsables y precio |
-| Excepciones personalizadas (por ejemplo, `RutInvalidoException`) | `utils` | Validan datos inválidos y detienen el ingreso de información incorrecta |
-| Clases lectoras de archivos | `data` | Leen los `.txt` y los convierten en objetos |
-| Gestores de colecciones | `data` | Guardan, buscan y filtran los objetos en las colecciones |
-| `Main` | `app` | Clase principal que ejecuta el sistema |
+| `Registrable` (interfaz) | `model` | Contrato común: `registrar()` y `mostrarDatos()` |
+| `Persona` (abstracta) | `model` | Superclase con nombre, RUT, teléfono y dirección |
+| `Cliente` | `model` | Hereda de `Persona`. Agrega el email |
+| `Guia` | `model` | Hereda de `Persona`. Agrega el idioma |
+| `OperadorTransporte` | `model` | Hereda de `Persona`. Agrega tipo de vehículo y capacidad de personas |
+| `ProveedorAlojamiento` | `model` | Hereda de `Persona`. Agrega el tipo de alojamiento |
+| `Rut` | `model` | Representa un RUT chileno. Lo limpia y valida su formato |
+| `Direccion` | `model` | Calle, número, comuna y región, con validación |
+| `Tour` | `model` | Tour con código, nombre, precio, cupos y guía. Descuenta y libera cupos |
+| `Reserva` | `model` | Reserva de un cliente para un tour. Calcula el valor total |
+| `RutInvalidoException` | `util` | Excepción personalizada para RUT inválidos |
+| `GestorDatos` | `data` | Lee los `.txt`, administra las colecciones, busca, filtra y crea reservas |
+| `VentanaPrincipal` | `ui` | Ventana gráfica con Swing. Muestra los resultados en un área de texto |
+| `Main` | `app` | Clase principal. Crea el gestor, carga los archivos y abre la ventana |
 
 ---
 
@@ -63,22 +69,60 @@ El sistema permite:
 
 ```
 📁 LlanquihueTourApp-EFT
-├── .idea/
 ├── src/
 │   └── main/
-│       ├── java/
-│       │   └── cl/llanquihuetourapp/
-│       │       ├── app/
-│       │       │   └── Main.java              # Clase principal
-│       │       ├── data/                      # Lectura de .txt y gestión de colecciones
-│       │       ├── model/                     # Clases del dominio, herencia e interfaces
-│       │       └── utils/                     # Excepciones personalizadas y utilidades
+│       ├── java/cl/llanquihuetourapp/
+│       │   ├── app/
+│       │   │   └── Main.java                    # Clase principal
+│       │   ├── data/
+│       │   │   └── GestorDatos.java             # Lectura de .txt y colecciones
+│       │   ├── model/
+│       │   │   ├── Registrable.java             # Interfaz
+│       │   │   ├── Persona.java                 # Superclase abstracta
+│       │   │   ├── Cliente.java
+│       │   │   ├── Guia.java
+│       │   │   ├── OperadorTransporte.java
+│       │   │   ├── ProveedorAlojamiento.java
+│       │   │   ├── Rut.java
+│       │   │   ├── Direccion.java
+│       │   │   ├── Tour.java
+│       │   │   └── Reserva.java
+│       │   ├── ui/
+│       │   │   └── VentanaPrincipal.java        # Interfaz gráfica (Swing)
+│       │   └── util/
+│       │       └── RutInvalidoException.java
 │       └── resources/
-│           └── *.txt                          # Archivos con datos de prueba
-├── .gitignore
+│           ├── personas.txt
+│           ├── tours.txt
+│           └── reservas.txt
 ├── pom.xml
+├── .gitignore
 └── README.md
 ```
+
+---
+
+## 📄 Archivos de datos
+
+Los archivos están separados por comas. Las líneas en blanco, con un número incorrecto de campos o con datos inválidos se omiten y se informa el motivo.
+
+| Archivo | Campos |
+|---|---|
+| `personas.txt` | `tipo, rut, nombre, teléfono, calle, número, comuna, región, dato propio, capacidad` |
+| `tours.txt` | `código, nombre, precio, cupos, rut del guía` |
+| `reservas.txt` | `código, rut del cliente, código del tour, cantidad de personas` |
+
+En `personas.txt`, el tipo puede ser `Cliente`, `Guia`, `Transporte` o `Alojamiento`. El "dato propio" es el email, el idioma, el tipo de vehículo o el tipo de alojamiento, según el tipo. La capacidad solo se usa en `Transporte`.
+
+Los archivos se cargan en este orden: primero las personas, luego los tours (que necesitan a su guía) y al final las reservas (que necesitan al cliente y al tour).
+
+---
+
+## 🖥️ Funcionalidades de la ventana
+
+1. **Consultar datos:** `Ver personas`, `Ver tours`, `Ver reservas` y `Registrar todos`. Este último recorre la lista de `Registrable`, ejecuta `registrar()` e indica con `instanceof` si cada objeto es cliente, guía, proveedor de alojamiento, operador de transporte, tour o reserva.
+2. **Buscar y filtrar:** busca una persona por RUT y filtra los tours por precio máximo o por parte del nombre.
+3. **Crear reserva:** se ingresa el RUT del cliente, se elige un tour y se indica la cantidad de personas. El sistema descuenta los cupos y genera el código de la reserva (`R004`, `R005`, etc.).
 
 ---
 
@@ -90,17 +134,17 @@ El sistema permite:
 git clone https://github.com/Apsulon/LlanquihueTourApp-EFT.git
 ```
 
-2. Abre la carpeta del proyecto en **IntelliJ IDEA**. Al ser un proyecto Maven (`pom.xml`), IntelliJ descarga y configura todo solo. Necesitas JDK 11 o superior.
+2. Abre la carpeta del proyecto en **IntelliJ IDEA**. Es un proyecto Maven, así que IntelliJ configura todo al abrir el `pom.xml`. El proyecto está configurado para **JDK 23**.
 3. Espera a que termine la sincronización de Maven.
-4. Abre la clase `Main` (paquete `app`) y ejecútala.
-5. El sistema carga los datos desde los archivos `.txt` y muestra el resultado de cada funcionalidad.
+4. Abre la clase `Main`, que está en `cl/llanquihuetourapp/app/Main.java`, y ejecútala.
+5. Se abre la ventana "Llanquihue Tour" con los datos de los tres archivos ya cargados.
 
-Los archivos `.txt` se leen desde la carpeta del proyecto, así que el programa debe ejecutarse desde la raíz del repositorio. IntelliJ lo hace así por defecto.
+Los archivos se leen con la ruta `src/main/resources/...`, por lo que el programa debe ejecutarse desde la carpeta raíz del proyecto. IntelliJ lo hace así por defecto.
 
 ---
 
 - **Repositorio GitHub:** https://github.com/Apsulon/LlanquihueTourApp-EFT
-- **Fecha de entrega:** [COMPLETAR 20/12/2026]
+- **Fecha de entrega:** [20/12/2026]
 
 ---
 
