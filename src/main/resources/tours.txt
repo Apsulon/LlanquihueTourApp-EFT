@@ -1,0 +1,4 @@
+T001,Ruta del Kuchen Aleman,18000,12,13987654-7
+T002,Paseo Lago Llanquihue al Atardecer,25000,10,14765432-4
+T003,Museo Colonial Aleman de Frutillar,15000,15,13987654-7
+T004,Navegacion Volcan Osorno,30000,6,14765432-4

@@ -1,0 +1,8 @@
+Cliente,12345678-5,Camila Soto,+56911112222,Av. Vicente Perez Rosales,120,Llanquihue,Los Lagos,camila.soto@correo.cl,
+Cliente,15234567-4,Matias Rojas,+56933334444,Calle San Jose,45,Puerto Varas,Los Lagos,matias.rojas@correo.cl,
+Cliente,17890123-0,Valentina Munoz,+56955556666,Av. Angelmo,980,Puerto Montt,Los Lagos,valentina.munoz@correo.cl,
+Cliente,18456789-K,Sebastian Perez,+56977778888,Calle Baquedano,310,Frutillar,Los Lagos,sebastian.perez@correo.cl,
+Guia,13987654-7,Andrea Barria,+56944445555,Av. Errazuriz,210,Llanquihue,Los Lagos,Espanol e Ingles,
+Guia,14765432-4,Tomas Alvarado,+56966667777,Calle Los Alerces,58,Frutillar,Los Lagos,Espanol y Aleman,
+Transporte,9876543-3,Transportes del Lago,+56912340001,Ruta 5 Sur,1500,Llanquihue,Los Lagos,Minibus,15
+Alojamiento,11222333-9,Hosteria Volcan Osorno,+56912340002,Camino al Volcan,12,Puerto Varas,Los Lagos,Hosteria,
